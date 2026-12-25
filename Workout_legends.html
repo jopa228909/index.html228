@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IronTrack — Трекер тренировок</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --card-2: #182032;
+      --border: #263149;
+      --text: #e6edf7;
+      --muted: #93a3bd;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.22);
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --cyan: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      padding-bottom: 104px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .title { font-size: 18px; font-weight: 700; line-height: 1.1; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .actions { display: flex; gap: 8px; }
+
+    button, .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { border-color: #3d4f73; }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .metric-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .metric-val { font-size: 19px; font-weight: 800; margin-top: 3px; color: var(--cyan); }
+    .metric-val.good { color: var(--accent); }
+    .metric-val.warn { color: var(--warn); }
+    .metric-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .muscle-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .muscle-row { display: grid; grid-template-columns: 112px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; }
+    .muscle-bar { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .muscle-bar > div { height: 100%; background: linear-gradient(90deg, var(--purple), var(--accent)); transition: width 0.2s; }
+
+    .profile-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .profile-row input {
+      width: 72px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 5px 7px;
+      font-weight: 700;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--accent); }
+    .bar { height: 6px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar > div { height: 100%; background: var(--accent); transition: width 0.2s; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      color: #ddd6fe;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .day-cell {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .day-cell.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: #475569; }
+    .dot.partial { background: var(--warn); }
+    .dot.done { background: var(--accent); }
+
+    .day-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .ex-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .ex-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .ex-title { font-size: 17px; font-weight: 700; }
+    .ex-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .ex-controls { display: flex; gap: 6px; }
+
+    .sets-head, .set-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 1fr 56px 38px;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .sets-head { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-top: 12px; }
+
+    .set-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+    .set-row.done { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.4); }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 8px;
+    }
+    .input-wrap input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 8px 2px;
+      outline: none;
+    }
+    .unit { font-size: 11px; color: var(--muted); }
+
+    .check-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      font-weight: 800;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .check-btn.done { background: var(--accent); color: #052e16; border: none; }
+
+    .ex-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .add-ex-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      border-radius: 14px;
+      margin-top: 4px;
+    }
+
+    .timer-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(18, 24, 38, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .timer-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .timer-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .status-msg { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">IT</div>
+        <div>
+          <div class="title">IronTrack</div>
+          <div class="subtitle">Трекер тренировок</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="toggleViewBtn" title="Режим просмотра">Список</button>
+        <button id="resetDayBtn" class="btn-danger" title="Сбросить отметки дня">Сброс</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Подходы</div>
+        <div class="stat-val" id="statSets">0 / 0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Тоннаж</div>
+        <div class="stat-val" id="statVolume">0 кг</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Прогресс</div>
+        <div class="stat-val" id="statPct">0%</div>
+        <div class="bar"><div id="statBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <strong>Аналитика тренировки</strong>
+          <span class="badge" id="scoreGradeBadge">—</span>
+          <div class="subtitle">Оценка, КПД, ккал и вклад по мышцам (модель, не медзамер)</div>
+        </div>
+        <button id="toggleAnalyticsBtn">Свернуть</button>
+      </div>
+
+      <div id="analyticsBody">
+        <div class="analytics-grid">
+          <div class="metric-box">
+            <div class="stat-label">Оценка</div>
+            <div class="metric-val good" id="metricScore">0 / 100</div>
+            <div class="metric-sub" id="metricScoreSub">Отметь подходы для расчёта</div>
+          </div>
+          <div class="metric-box">
+            <div class="stat-label">КПД</div>
+            <div class="metric-val" id="metricEfficiency">0%</div>
+            <div class="metric-sub" id="metricEffSub">Факт / план + плотность</div>
+          </div>
+          <div class="metric-box">
+            <div class="stat-label">Ккал (оценка)</div>
+            <div class="metric-val warn" id="metricKcal">0 ккал</div>
+            <div class="metric-sub" id="metricKcalSub">По MET и тоннажу</div>
+          </div>
+          <div class="metric-box">
+            <div class="stat-label">Топ мышца</div>
+            <div class="metric-val" id="metricTopMuscle">—</div>
+            <div class="metric-sub" id="metricTopSub">Нет данных</div>
+          </div>
+        </div>
+
+        <div class="muscle-list" id="muscleBreakdown"></div>
+
+        <div class="profile-row">
+          <span>Профиль:</span>
+          <label>Вес <input type="number" id="weightInput" min="30" max="200" step="0.5" /> кг</label>
+          <label>Рост <input type="number" id="heightInput" min="120" max="230" step="1" /> см</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <strong>Адвент-календарь</strong>
+          <span class="badge" id="currentDayBadge">День 1</span>
+          <div class="subtitle" id="closedDaysInfo">Закрыто дней: 0 из 24</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="addDayBtn" class="btn-accent">+ День</button>
+          <button id="toggleCalBtn">Свернуть</button>
+        </div>
+      </div>
+
+      <div id="calendarBody">
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="day-toolbar">
+          <button id="copyDayBtn">Копировать день</button>
+          <button id="clearDayBtn">Очистить день</button>
+          <button id="exportJsonBtn">Экспорт JSON</button>
+          <button id="importJsonBtn">Импорт JSON</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+        </div>
+        <div class="status-msg" id="storageStatus">Хранилище: проверка...</div>
+      </div>
+    </div>
+
+    <div id="exercisesContainer"></div>
+    <button id="addExerciseBtn" class="btn-accent add-ex-btn">+ Добавить упражнение</button>
+  </div>
+
+  <div class="timer-bar">
+    <div class="timer-inner">
+      <div>
+        <div style="font-size:10px; color:var(--muted); text-transform:uppercase;">Отдых</div>
+        <div class="timer-time" id="timerDisplay">00:00</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button data-sec="30">30с</button>
+        <button data-sec="60">60с</button>
+        <button data-sec="90">90с</button>
+        <button id="timerToggleBtn" class="btn-accent">Старт</button>
+        <button id="timerResetBtn">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'irontrack_v2_state';
+    const memoryFallback = { raw: null };
+
+    // Матрица вклада мышц и базовый MET для аналитики
+    const EXERCISE_PROFILES = [
+      { match: ['выпад', 'квадрицепс'], muscles: { 'Квадрицепс': 0.65, 'Ягодицы': 0.25, 'Икры': 0.1 }, met: 5.2 },
+      { match: ['присед', 'гир'], muscles: { 'Квадрицепс': 0.55, 'Ягодицы': 0.3, 'Спина/кор': 0.15 }, met: 5.5 },
+      { match: ['носоч', 'икр'], muscles: { 'Икры': 0.85, 'Стопа/голень': 0.15 }, met: 3.6 },
+      { match: ['отжим', 'груд'], muscles: { 'Грудь': 0.6, 'Трицепс': 0.25, 'Плечи': 0.15 }, met: 4.5 },
+      { match: ['трицепс', 'головой'], muscles: { 'Трицепс': 0.85, 'Плечи': 0.15 }, met: 3.8 },
+      { match: ['обратным хват', 'предплеч'], muscles: { 'Бицепс': 0.45, 'Предплечья': 0.45, 'Плечи': 0.1 }, met: 3.8 },
+      { match: ['молот'], muscles: { 'Бицепс': 0.6, 'Предплечья': 0.3, 'Плечи': 0.1 }, met: 3.8 },
+      { match: ['штанга', 'бицепс'], muscles: { 'Бицепс': 0.78, 'Предплечья': 0.22 }, met: 4.0 },
+      { match: ['тяга на бицепс', 'бицепс'], muscles: { 'Бицепс': 0.75, 'Предплечья': 0.25 }, met: 3.9 }
+    ];
+
+    function getExerciseProfile(ex) {
+      const hay = `${ex.name || ''} ${ex.group || ''}`.toLowerCase();
+      for (const p of EXERCISE_PROFILES) {
+        if (p.match.some(token => hay.includes(token))) return p;
+      }
+      const g = (ex.group || 'Общее').trim();
+      return { muscles: { [g]: 1 }, met: 4.0 };
+    }
+
+    const DEFAULT_DAY_1 = [
+      {
+        id: 'ex-1',
+        name: 'Тяга на бицепс',
+        group: 'Бицепс',
+        note: 'Гантели (вес одной гантели)',
+        sets: [
+          { weight: 7, reps: 22, done: false },
+          { weight: 7, reps: 18, done: false }
+        ]
+      },
+      {
+        id: 'ex-2',
+        name: 'Отжимания (грудь)',
+        group: 'Грудь',
+        note: 'Условная нагрузка на руки (~20 кг), медленный спуск',
+        sets: [
+          { weight: 20, reps: 20, done: false },
+          { weight: 20, reps: 25, done: false }
+        ]
+      },
+      {
+        id: 'ex-3',
+        name: 'Выпады (квадрицепс)',
+        group: 'Квадрицепс',
+        note: '2 гантели (~7 кг каждая), суммарно ~15 кг',
+        sets: [
+          { weight: 15, reps: 30, done: false },
+          { weight: 15, reps: 20, done: false }
+        ]
+      },
+      {
+        id: 'ex-4',
+        name: 'Тяга обратным хватом (бицепс/предплечье)',
+        group: 'Предплечья',
+        note: 'Гантели стоя',
+        sets: [
+          { weight: 7, reps: 20, done: false },
+          { weight: 7, reps: 20, done: false }
+        ]
+      },
+      {
+        id: 'ex-5',
+        name: 'Тяга штанги (бицепс)',
+        group: 'Бицепс',
+        note: 'Штанга / стоя',
+        sets: [
+          { weight: 18, reps: 10, done: false },
+          { weight: 18, reps: 10, done: false }
+        ]
+      },
+      {
+        id: 'ex-6',
+        name: 'Тяга на трицепс (за головой)',
+        group: 'Трицепс',
+        note: 'Над головой',
+        sets: [
+          { weight: 7, reps: 15, done: false },
+          { weight: 7, reps: 15, done: false }
+        ]
+      },
+      {
+        id: 'ex-7',
+        name: 'Приседания с гирей',
+        group: 'Квадрицепс',
+        note: 'Гиря у груди',
+        sets: [
+          { weight: 16, reps: 15, done: false },
+          { weight: 16, reps: 15, done: false }
+        ]
+      },
+      {
+        id: 'ex-8',
+        name: 'Подъём на носочки с гирей (икры)',
+        group: 'Икры',
+        note: 'Пауза внизу',
+        sets: [
+          { weight: 16, reps: 25, done: false },
+          { weight: 16, reps: 25, done: false }
+        ]
+      },
+      {
+        id: 'ex-9',
+        name: 'Молотки',
+        group: 'Бицепс',
+        note: 'Нейтральный хват',
+        sets: [
+          { weight: 7, reps: 18, done: false },
+          { weight: 7, reps: 18, done: false }
+        ]
+      }
+    ];
+
+    function makeDefaultState() {
+      const days = {};
+      for (let i = 1; i <= 24; i++) {
+        days[i] = i === 1 ? structuredClone(DEFAULT_DAY_1) : [];
+      }
+      return {
+        currentDay: 1,
+        totalDays: 24,
+        focusMode: false,
+        calCollapsed: false,
+        analyticsCollapsed: false,
+        bodyWeightKg: 55,
+        heightCm: 165,
+        days
+      };
+    }
+
+    let storageAvailable = false;
+    function readStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        storageAvailable = true;
+        return raw;
+      } catch (_) {
+        storageAvailable = false;
+        return memoryFallback.raw;
+      }
+    }
+
+    function writeStorage(raw) {
+      memoryFallback.raw = raw;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, raw);
+        storageAvailable = true;
+        setStatus('Автосохранение активно (localStorage).');
+      } catch (_) {
+        storageAvailable = false;
+        setStatus('Внимание: localStorage недоступен в этом окне. Используйте Экспорт JSON.');
+      }
+    }
+
+    function setStatus(text) {
+      const el = document.getElementById('storageStatus');
+      if (el) el.textContent = text;
+    }
+
+    function loadState() {
+      const raw = readStorage();
+      if (!raw) return makeDefaultState();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.days) return makeDefaultState();
+        parsed.bodyWeightKg = Number(parsed.bodyWeightKg) || 55;
+        parsed.heightCm = Number(parsed.heightCm) || 165;
+        return parsed;
+      } catch (_) {
+        return makeDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeExerciseIndex = 0;
+
+    function saveState() {
+      writeStorage(JSON.stringify(state));
+    }
+
+    function getDayExercises(day = state.currentDay) {
+      if (!Array.isArray(state.days[day])) state.days[day] = [];
+      return state.days[day];
+    }
+
+    function renderStats() {
+      const exercises = getDayExercises();
+      let totalSets = 0, doneSets = 0, volume = 0;
+      exercises.forEach(ex => {
+        (ex.sets || []).forEach(s => {
+          totalSets++;
+          if (s.done) {
+            doneSets++;
+            volume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+          }
+        });
+      });
+      const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+      document.getElementById('statSets').textContent = `${doneSets} / ${totalSets}`;
+      document.getElementById('statVolume').textContent = `${volume.toLocaleString('ru-RU')} кг`;
+      document.getElementById('statPct').textContent = `${pct}%`;
+      document.getElementById('statBar').style.width = `${pct}%`;
+    }
+
+    function renderAnalytics() {
+      const body = document.getElementById('analyticsBody');
+      const btn = document.getElementById('toggleAnalyticsBtn');
+      body.style.display = state.analyticsCollapsed ? 'none' : 'block';
+      btn.textContent = state.analyticsCollapsed ? 'Развернуть' : 'Свернуть';
+
+      const weightInput = document.getElementById('weightInput');
+      const heightInput = document.getElementById('heightInput');
+      weightInput.value = state.bodyWeightKg || 55;
+      heightInput.value = state.heightCm || 165;
+
+      const exercises = getDayExercises();
+      let totalSets = 0, doneSets = 0, totalVolume = 0, doneVolume = 0;
+      let weightedMet = 0, metWeight = 0;
+      const muscleLoad = {};
+
+      exercises.forEach(ex => {
+        const profile = getExerciseProfile(ex);
+        let exDoneVolume = 0;
+        let exDoneSets = 0;
+
+        (ex.sets || []).forEach(s => {
+          const vol = (Number(s.weight) || 0) * (Number(s.reps) || 0);
+          totalSets++;
+          totalVolume += vol;
+          if (s.done) {
+            doneSets++;
+            doneVolume += vol;
+            exDoneVolume += vol;
+            exDoneSets++;
+          }
+        });
+
+        const loadUnits = exDoneVolume > 0 ? exDoneVolume : exDoneSets * 100;
+        if (loadUnits > 0) {
+          weightedMet += profile.met * loadUnits;
+          metWeight += loadUnits;
+          Object.entries(profile.muscles).forEach(([muscle, share]) => {
+            muscleLoad[muscle] = (muscleLoad[muscle] || 0) + loadUnits * share;
+          });
+        }
+      });
+
+      const completion = totalSets ? doneSets / totalSets : 0;
+      const volRatio = totalVolume > 0 ? Math.min(1.15, doneVolume / totalVolume) : completion;
+      const score = totalSets === 0
+        ? 0
+        : Math.max(0, Math.min(100, Math.round(completion * 68 + Math.min(1, volRatio) * 22 + (doneSets >= 6 ? 10 : doneSets * 1.5))));
+
+      const efficiency = totalSets === 0
+        ? 0
+        : Math.max(0, Math.min(100, Math.round((completion * 0.75 + Math.min(1, volRatio) * 0.25) * 100)));
+
+      const bw = Math.max(30, Number(state.bodyWeightKg) || 55);
+      const heightFactor = 1 + ((Number(state.heightCm) || 165) - 165) * 0.0015;
+      const avgMet = metWeight ? weightedMet / metWeight : 4.0;
+      // Оценка длительности: ~1.8 мин на выполненный подход (работа + отдых)
+      const estHours = (doneSets * 1.8) / 60;
+      const volumeBonusKcal = doneVolume * 0.008;
+      const kcal = Math.round((avgMet * bw * estHours * heightFactor) + volumeBonusKcal);
+
+      const grade = score >= 85 ? 'S' : score >= 70 ? 'A' : score >= 50 ? 'B' : score > 0 ? 'C' : '—';
+      document.getElementById('scoreGradeBadge').textContent = `Ранг ${grade}`;
+
+      const scoreEl = document.getElementById('metricScore');
+      scoreEl.textContent = `${score} / 100`;
+      scoreEl.className = `metric-val ${score >= 70 ? 'good' : score >= 45 ? 'warn' : ''}`;
+      document.getElementById('metricScoreSub').textContent = totalSets
+        ? `Закрыто ${doneSets} из ${totalSets} подходов`
+        : 'Добавь упражнения в день';
+
+      document.getElementById('metricEfficiency').textContent = `${efficiency}%`;
+      document.getElementById('metricEffSub').textContent = `Объём: ${Math.round(volRatio * 100)}% от плана`;
+
+      document.getElementById('metricKcal').textContent = `${kcal} ккал`;
+      document.getElementById('metricKcalSub').textContent = `~${(estHours * 60).toFixed(0)} мин · MET ${avgMet.toFixed(1)}`;
+
+      const sortedMuscles = Object.entries(muscleLoad).sort((a, b) => b[1] - a[1]);
+      const sumMuscle = sortedMuscles.reduce((acc, [, v]) => acc + v, 0);
+
+      const breakdownEl = document.getElementById('muscleBreakdown');
+      breakdownEl.innerHTML = '';
+
+      if (!sortedMuscles.length || sumMuscle === 0) {
+        document.getElementById('metricTopMuscle').textContent = '—';
+        document.getElementById('metricTopSub').textContent = 'Отметь хотя бы 1 подход';
+        breakdownEl.innerHTML = '<div class="subtitle">Вклад по мышцам появится после отметки подходов.</div>';
+        return;
+      }
+
+      const [topName, topVal] = sortedMuscles[0];
+      const topPct = Math.round((topVal / sumMuscle) * 100);
+      document.getElementById('metricTopMuscle').textContent = topName;
+      document.getElementById('metricTopSub').textContent = `${topPct}% суммарного вклада`;
+
+      sortedMuscles.slice(0, 6).forEach(([muscle, val]) => {
+        const pct = Math.round((val / sumMuscle) * 100);
+        const row = document.createElement('div');
+        row.className = 'muscle-row';
+        row.innerHTML = `
+          <span>${escapeHtml(muscle)}</span>
+          <div class="muscle-bar"><div style="width:${pct}%"></div></div>
+          <span style="text-align:right; font-weight:700;">${pct}%</span>
+        `;
+        breakdownEl.appendChild(row);
+      });
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      const body = document.getElementById('calendarBody');
+      const toggleBtn = document.getElementById('toggleCalBtn');
+      body.style.display = state.calCollapsed ? 'none' : 'block';
+      toggleBtn.textContent = state.calCollapsed ? 'Развернуть' : 'Свернуть';
+
+      document.getElementById('currentDayBadge').textContent = `День ${state.currentDay}`;
+      let closedCount = 0;
+      grid.innerHTML = '';
+
+      for (let d = 1; d <= state.totalDays; d++) {
+        const list = getDayExercises(d);
+        let total = 0, done = 0;
+        list.forEach(ex => (ex.sets || []).forEach(s => { total++; if (s.done) done++; }));
+
+        let dotClass = '';
+        if (total > 0 && done === total) { dotClass = 'done'; closedCount++; }
+        else if (done > 0) { dotClass = 'partial'; }
+
+        const cell = document.createElement('button');
+        cell.className = `day-cell ${d === state.currentDay ? 'active' : ''}`;
+        cell.innerHTML = `<span>${d}</span><span class="dot ${dotClass}"></span>`;
+        cell.onclick = () => {
+          state.currentDay = d;
+          activeExerciseIndex = 0;
+          saveState();
+          renderAll();
+        };
+        grid.appendChild(cell);
+      }
+      document.getElementById('closedDaysInfo').textContent = `Закрыто дней: ${closedCount} из ${state.totalDays}`;
+    }
+
+    function renderExercises() {
+      const container = document.getElementById('exercisesContainer');
+      const exercises = getDayExercises();
+      container.innerHTML = '';
+
+      const list = state.focusMode
+        ? exercises.map((ex, idx) => ({ ex, idx })).filter(x => x.idx === activeExerciseIndex)
+        : exercises.map((ex, idx) => ({ ex, idx }));
+
+      if (state.focusMode && exercises.length > 0) {
+        const tabs = document.createElement('div');
+        tabs.className = 'day-toolbar';
+        tabs.style.marginBottom = '10px';
+        exercises.forEach((ex, idx) => {
+          const b = document.createElement('button');
+          b.textContent = `${idx + 1}. ${ex.name}`;
+          if (idx === activeExerciseIndex) b.className = 'btn-accent';
+          b.onclick = () => { activeExerciseIndex = idx; renderExercises(); };
+          tabs.appendChild(b);
+        });
+        container.appendChild(tabs);
+      }
+
+      if (!exercises.length) {
+        const empty = document.createElement('div');
+        empty.className = 'panel';
+        empty.innerHTML = '<strong>День пуст</strong><div class="subtitle">Нажмите «+ Добавить упражнение» или «Копировать день».</div>';
+        container.appendChild(empty);
+        return;
+      }
+
+      list.forEach(({ ex, idx }) => {
+        const card = document.createElement('div');
+        card.className = 'ex-card';
+        const doneCount = (ex.sets || []).filter(s => s.done).length;
+
+        card.innerHTML = `
+          <div class="ex-top">
+            <div>
+              <div class="ex-title">${escapeHtml(ex.name)} <span class="badge">${escapeHtml(ex.group || 'Общее')}</span></div>
+              ${ex.note ? `<div class="ex-note">${escapeHtml(ex.note)}</div>` : ''}
+            </div>
+            <div class="ex-controls">
+              <button data-act="up" title="Вверх">▲</button>
+              <button data-act="down" title="Вниз">▼</button>
+              <button data-act="edit" title="Изменить">✎</button>
+              <button data-act="del" class="btn-danger" title="Удалить">✕</button>
+            </div>
+          </div>
+          <div class="sets-head">
+            <span>#</span><span>Вес</span><span>Повторы</span><span>OK</span><span></span>
+          </div>
+          <div class="sets-list"></div>
+          <div class="ex-foot">
+            <span>Выполнено: ${doneCount} из ${(ex.sets || []).length}</span>
+            <button data-act="addSet">+ Добавить подход</button>
+          </div>
+        `;
+
+        card.querySelector('[data-act="up"]').onclick = () => moveExercise(idx, -1);
+        card.querySelector('[data-act="down"]').onclick = () => moveExercise(idx, 1);
+        card.querySelector('[data-act="edit"]').onclick = () => editExercise(idx);
+        card.querySelector('[data-act="del"]').onclick = () => deleteExercise(idx);
+        card.querySelector('[data-act="addSet"]').onclick = () => addSet(idx);
+
+        const setsList = card.querySelector('.sets-list');
+        (ex.sets || []).forEach((s, sIdx) => {
+          const row = document.createElement('div');
+          row.className = `set-row ${s.done ? 'done' : ''}`;
+          row.innerHTML = `
+            <span style="text-align:center; font-weight:700; color:var(--muted)">${sIdx + 1}</span>
+            <div class="input-wrap"><input type="number" step="0.5" value="${s.weight}" aria-label="Вес" /><span class="unit">кг</span></div>
+            <div class="input-wrap"><input type="number" value="${s.reps}" aria-label="Повторы" /><span class="unit">пов</span></div>
+            <button class="check-btn ${s.done ? 'done' : ''}">${s.done ? '✓' : 'OK'}</button>
+            <button class="btn-danger" title="Удалить подход">✕</button>
+          `;
+          const [wInput, rInput] = row.querySelectorAll('input');
+          wInput.onchange = () => { s.weight = Number(wInput.value) || 0; saveState(); renderStats(); renderAnalytics(); };
+          rInput.onchange = () => { s.reps = Number(rInput.value) || 0; saveState(); renderStats(); renderAnalytics(); };
+
+          const [okBtn, delBtn] = row.querySelectorAll('button');
+          okBtn.onclick = () => {
+            s.done = !s.done;
+            saveState();
+            renderAll();
+            if (s.done && timerRemaining === 0) startTimer(60);
+          };
+          delBtn.onclick = () => {
+            ex.sets.splice(sIdx, 1);
+            saveState();
+            renderAll();
+          };
+          setsList.appendChild(row);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function moveExercise(idx, delta) {
+      const list = getDayExercises();
+      const target = idx + delta;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      activeExerciseIndex = target;
+      saveState();
+      renderExercises();
+    }
+
+    function editExercise(idx) {
+      const list = getDayExercises();
+      const ex = list[idx];
+      const name = prompt('Название упражнения:', ex.name);
+      if (name === null) return;
+      const group = prompt('Группа мышц:', ex.group || '');
+      if (group === null) return;
+      const note = prompt('Заметка (вес, формат, хват):', ex.note || '');
+      if (note === null) return;
+      ex.name = name.trim() || ex.name;
+      ex.group = group.trim();
+      ex.note = note.trim();
+      saveState();
+      renderExercises();
+      renderAnalytics();
+    }
+
+    function deleteExercise(idx) {
+      const list = getDayExercises();
+      if (!confirm(`Удалить «${list[idx].name}»?`)) return;
+      list.splice(idx, 1);
+      activeExerciseIndex = Math.max(0, Math.min(activeExerciseIndex, list.length - 1));
+      saveState();
+      renderAll();
+    }
+
+    function addSet(idx) {
+      const ex = getDayExercises()[idx];
+      const last = ex.sets[ex.sets.length - 1] || { weight: 10, reps: 10 };
+      ex.sets.push({ weight: last.weight, reps: last.reps, done: false });
+      saveState();
+      renderAll();
+    }
+
+    document.getElementById('toggleAnalyticsBtn').onclick = () => {
+      state.analyticsCollapsed = !state.analyticsCollapsed;
+      saveState();
+      renderAnalytics();
+    };
+
+    document.getElementById('weightInput').onchange = e => {
+      state.bodyWeightKg = Math.max(30, Number(e.target.value) || 55);
+      saveState();
+      renderAnalytics();
+    };
+
+    document.getElementById('heightInput').onchange = e => {
+      state.heightCm = Math.max(120, Number(e.target.value) || 165);
+      saveState();
+      renderAnalytics();
+    };
+
+    document.getElementById('addExerciseBtn').onclick = () => {
+      const name = prompt('Название нового упражнения:');
+      if (!name || !name.trim()) return;
+      const group = prompt('Группа мышц:', 'Общее') || 'Общее';
+      const note = prompt('Заметка (необязательно):', '') || '';
+      const list = getDayExercises();
+      list.push({
+        id: 'ex-' + Date.now(),
+        name: name.trim(),
+        group: group.trim(),
+        note: note.trim(),
+        sets: [{ weight: 10, reps: 12, done: false }]
+      });
+      activeExerciseIndex = list.length - 1;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('toggleViewBtn').onclick = () => {
+      state.focusMode = !state.focusMode;
+      document.getElementById('toggleViewBtn').textContent = state.focusMode ? 'По 1' : 'Список';
+      saveState();
+      renderExercises();
+    };
+
+    document.getElementById('toggleCalBtn').onclick = () => {
+      state.calCollapsed = !state.calCollapsed;
+      saveState();
+      renderCalendar();
+    };
+
+    document.getElementById('addDayBtn').onclick = () => {
+      state.totalDays += 1;
+      state.days[state.totalDays] = [];
+      state.currentDay = state.totalDays;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('copyDayBtn').onclick = () => {
+      const source = structuredClone(getDayExercises());
+      source.forEach(ex => (ex.sets || []).forEach(s => { s.done = false; }));
+      const nextDay = state.currentDay < state.totalDays ? state.currentDay + 1 : state.currentDay;
+      state.days[nextDay] = source;
+      state.currentDay = nextDay;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('clearDayBtn').onclick = () => {
+      if (!confirm(`Очистить все упражнения в Дне ${state.currentDay}?`)) return;
+      state.days[state.currentDay] = [];
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('resetDayBtn').onclick = () => {
+      getDayExercises().forEach(ex => (ex.sets || []).forEach(s => { s.done = false; }));
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `irontrack-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    const fileInput = document.getElementById('importFileInput');
+    document.getElementById('importJsonBtn').onclick = () => fileInput.click();
+    fileInput.onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !parsed.days) throw new Error('Invalid format');
+          state = parsed;
+          state.bodyWeightKg = Number(state.bodyWeightKg) || 55;
+          state.heightCm = Number(state.heightCm) || 165;
+          saveState();
+          renderAll();
+        } catch (_) {
+          alert('Не удалось прочитать JSON-файл.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // Таймер отдыха
+    let timerRemaining = 0;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerToggleBtn = document.getElementById('timerToggleBtn');
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const s = String(timerRemaining % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+      timerToggleBtn.textContent = timerInterval ? 'Пауза' : 'Старт';
+    }
+
+    function startTimer(seconds) {
+      if (typeof seconds === 'number') timerRemaining = seconds;
+      if (timerRemaining <= 0) timerRemaining = 60;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        if (timerRemaining <= 0) {
+          timerRemaining = 0;
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        updateTimerDisplay();
+      }, 1000);
+      updateTimerDisplay();
+    }
+
+    document.querySelectorAll('[data-sec]').forEach(btn => {
+      btn.onclick = () => startTimer(Number(btn.dataset.sec));
+    });
+    timerToggleBtn.onclick = () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateTimerDisplay();
+      } else {
+        startTimer();
+      }
+    };
+    document.getElementById('timerResetBtn').onclick = () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRemaining = 0;
+      updateTimerDisplay();
+    };
+
+    function renderAll() {
+      renderStats();
+      renderAnalytics();
+      renderCalendar();
+      renderExercises();
+      saveState();
+    }
+
+    document.getElementById('toggleViewBtn').textContent = state.focusMode ? 'По 1' : 'Список';
+    renderAll();
+    updateTimerDisplay();
+    setStatus(storageAvailable ? 'Автосохранение активно (localStorage).' : 'Режим памяти: делайте Экспорт JSON.');
+  </script>
+</body>
+</html>
